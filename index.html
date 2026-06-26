@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy 16th Birthday, Yarik! 🎂</title>
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 
-  <!-- React, ReactDOM, Babel, Framer Motion, canvas-confetti -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
@@ -29,6 +27,23 @@
       --mono:     'Share Tech Mono', monospace;
       --display:  'Orbitron', sans-serif;
       --body:     'Inter', sans-serif;
+
+      /* Liquid Glass tokens - Улучшенный эффект */
+      --glass-bg:        rgba(20, 18, 38, .5);
+      --glass-bg-strong: rgba(20, 18, 38, .7);
+      --glass-border:    rgba(255, 255, 255, .15);
+      --glass-highlight: rgba(255, 255, 255, .2);
+      --glass-blur:      30px;
+      --glass-sat:       180%;
+      --glass-shadow:    0 15px 50px rgba(0, 0, 0, .6);
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --glass-blur: 12px;
+        --glass-sat: 130%;
+        --glass-shadow: 0 8px 25px rgba(0, 0, 0, .5);
+      }
     }
 
     html { scroll-behavior: smooth; }
@@ -40,38 +55,70 @@
       overflow-x: hidden;
     }
 
-    /* ── Scrollbar ── */
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: var(--black); }
     ::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 2px; }
 
-    /* ── Grid overlay ── */
-    .grid-bg {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background-image:
-        linear-gradient(rgba(123,47,255,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(123,47,255,.06) 1px, transparent 1px);
-      background-size: 60px 60px;
+    /* ══════════════════════════════════════════
+       AMBIENT AURORA BACKGROUND
+    ══════════════════════════════════════════ */
+    .aurora-bg {
+      position: fixed; inset: 0; z-index: 0;
+      overflow: hidden; pointer-events: none;
+      contain: strict;
+      transform: translateZ(0);
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      opacity: .55;
+      filter: blur(120px);
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    .aurora-1 {
+      width: min(60vw, 700px); height: min(60vw, 700px);
+      top: -12%; left: -12%;
+      background: radial-gradient(circle, var(--violet) 0%, transparent 70%);
+      animation: auroraDrift1 26s ease-in-out infinite;
+    }
+    .aurora-2 {
+      width: min(55vw, 640px); height: min(55vw, 640px);
+      top: 32%; right: -16%;
+      background: radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+      animation: auroraDrift2 30s ease-in-out infinite;
+    }
+    .aurora-3 {
+      width: min(50vw, 600px); height: min(50vw, 600px);
+      bottom: -18%; left: 22%;
+      background: radial-gradient(circle, var(--magenta) 0%, transparent 70%);
+      animation: auroraDrift3 34s ease-in-out infinite;
+    }
+    @keyframes auroraDrift1 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(6%, 8%, 0) scale(1.12); }
+    }
+    @keyframes auroraDrift2 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(-9%, 6%, 0) scale(1.06); }
+    }
+    @keyframes auroraDrift3 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(5%, -9%, 0) scale(1.1); }
+    }
+    @media (max-width: 768px) {
+      .aurora-blob { filter: blur(60px); opacity: .42; }
+      .aurora-3 { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-blob { animation: none !important; }
     }
 
-    /* ── Scanline overlay ── */
-    .scanlines {
-      position: fixed; inset: 0; pointer-events: none; z-index: 1;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0,0,0,.08) 2px,
-        rgba(0,0,0,.08) 4px
-      );
-    }
-
-    /* ── Canvas (particles) ── */
     #particle-canvas {
       position: fixed; inset: 0; pointer-events: none; z-index: 0;
     }
 
-    /* ── Section wrapper ── */
     section {
       position: relative; z-index: 2;
       min-height: 100vh;
@@ -79,28 +126,49 @@
       padding: 80px 24px;
     }
 
-    /* ── Neon text helpers ── */
     .neon-violet { color: var(--violet); text-shadow: 0 0 20px rgba(123,47,255,.8), 0 0 60px rgba(123,47,255,.4); }
     .neon-cyan   { color: var(--cyan);   text-shadow: 0 0 20px rgba(0,245,255,.8),  0 0 60px rgba(0,245,255,.4); }
     .neon-mag    { color: var(--magenta);text-shadow: 0 0 20px rgba(255,45,120,.8), 0 0 60px rgba(255,45,120,.4); }
 
-    /* ── Glow border card ── */
+    /* ══════════════════════════════════════════
+       LIQUID GLASS CARD
+    ══════════════════════════════════════════ */
     .glow-card {
-      background: var(--card);
-      border: 1px solid rgba(123,47,255,.3);
-      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(255,255,255,.1), rgba(255,255,255,.03) 40%, var(--glass-bg) 100%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
       padding: 32px;
       position: relative;
       overflow: hidden;
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 0 1px rgba(255,255,255,.1);
+      transform: translateZ(0);
+      will-change: transform;
+      transition: border-color .3s ease, box-shadow .3s ease;
     }
     .glow-card::before {
       content: '';
       position: absolute; inset: 0;
-      background: radial-gradient(circle at top left, rgba(123,47,255,.12), transparent 60%);
+      background: radial-gradient(circle at top left, rgba(123,47,255,.2), transparent 60%);
       pointer-events: none;
     }
+    .glow-card::after {
+      content: '';
+      position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+      pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .glow-card { 
+        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); 
+        padding: 24px; /* Чуть меньше отступы на мобилках */
+      }
+    }
 
-    /* ── CTA Button ── */
     .cta-btn {
       display: inline-flex; align-items: center; gap: 10px;
       padding: 14px 36px;
@@ -114,13 +182,15 @@
       cursor: pointer;
       box-shadow: 0 0 30px rgba(123,47,255,.5), 0 0 60px rgba(0,245,255,.2);
       transition: transform .2s, box-shadow .2s;
+      transform: translateZ(0);
     }
-    .cta-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 50px rgba(123,47,255,.7), 0 0 100px rgba(0,245,255,.3);
+    @media (hover: hover) {
+      .cta-btn:hover {
+        transform: scale(1.05) translateZ(0);
+        box-shadow: 0 0 50px rgba(123,47,255,.7), 0 0 100px rgba(0,245,255,.3);
+      }
     }
 
-    /* ── Timeline ── */
     .timeline-line {
       position: absolute; left: 50%; top: 0; bottom: 0;
       width: 2px;
@@ -131,7 +201,6 @@
       .timeline-line { left: 20px; }
     }
 
-    /* ── Vault ── */
     .vault-outer {
       width: 200px; height: 200px;
       position: relative;
@@ -141,10 +210,16 @@
     .vault-hex {
       width: 100%; height: 100%;
       clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
-      background: linear-gradient(135deg, var(--card) 40%, rgba(123,47,255,.15));
+      background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, rgba(123,47,255,.25) 50%, rgba(0,245,255,.1) 100%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
       border: none;
       display: flex; align-items: center; justify-content: center;
       transition: transform .3s;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.3),
+        inset 0 -14px 30px rgba(0,0,0,.4);
+      transform: translateZ(0);
     }
     .vault-ring {
       position: absolute; inset: -8px;
@@ -152,7 +227,6 @@
       border-radius: 4px;
     }
 
-    /* ── Typing cursor ── */
     .cursor {
       display: inline-block;
       width: 3px; height: 1em;
@@ -163,7 +237,6 @@
     }
     @keyframes blink { 50% { opacity: 0; } }
 
-    /* ── Progress bar ── */
     #scroll-progress {
       position: fixed; top: 0; left: 0; height: 3px;
       background: linear-gradient(90deg, var(--violet), var(--cyan));
@@ -172,7 +245,38 @@
       box-shadow: 0 0 10px var(--cyan);
     }
 
-    /* ── Responsive ── */
+    /* ══════════════════════════════════════════
+       BENTO GRID
+    ══════════════════════════════════════════ */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(130px, auto);
+      gap: 18px;
+      /* Адаптивность ширины */
+      width: 100%;
+    }
+    .bento-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      /* Чтобы текст не вылезал */
+      word-wrap: break-word; 
+    }
+    @media (hover: hover) {
+      .bento-card:hover {
+        border-color: rgba(255,255,255,.35) !important;
+      }
+    }
+    @media (max-width: 900px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+    @media (max-width: 560px) {
+      .bento-grid { grid-template-columns: 1fr !important; }
+      /* Карточки на мобильных занимают всю ширину */
+      .bento-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    }
+
     @media (max-width: 768px) {
       .timeline-item-left, .timeline-item-right {
         margin-left: 48px !important;
@@ -186,17 +290,17 @@
 
 <div id="scroll-progress"></div>
 <canvas id="particle-canvas"></canvas>
-<div class="grid-bg"></div>
-<div class="scanlines"></div>
+<div class="aurora-bg">
+  <div class="aurora-blob aurora-1"></div>
+  <div class="aurora-blob aurora-2"></div>
+  <div class="aurora-blob aurora-3"></div>
+</div>
 <div id="root"></div>
 
 <script type="text/babel">
-const { motion, useScroll, useTransform, useInView, AnimatePresence } = window.Motion || window.FramerMotion;
+const { motion, useScroll, useTransform, useInView, AnimatePresence, useMotionValue, useSpring } = window.Motion || window.FramerMotion;
 const { useState, useEffect, useRef, useCallback } = React;
 
-/* ═══════════════════════════════════════════════
-   PARTICLE SYSTEM
-═══════════════════════════════════════════════ */
 function useParticles() {
   useEffect(() => {
     const canvas = document.getElementById('particle-canvas');
@@ -204,6 +308,9 @@ function useParticles() {
     let W, H, particles = [], raf;
 
     const colors = ['#7B2FFF', '#00F5FF', '#FF2D78'];
+    const isMobile = window.innerWidth < 768;
+    const PARTICLE_COUNT = isMobile ? 36 : 120;
+    const DRAW_CONNECTIONS = !isMobile;
 
     function resize() {
       W = canvas.width  = window.innerWidth;
@@ -224,7 +331,7 @@ function useParticles() {
 
     function init() {
       resize();
-      particles = Array.from({ length: 120 }, makeParticle);
+      particles = Array.from({ length: PARTICLE_COUNT }, makeParticle);
     }
 
     function draw() {
@@ -243,24 +350,25 @@ function useParticles() {
       });
       ctx.globalAlpha = 1;
 
-      // Draw connecting lines between nearby particles
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx*dx + dy*dy);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = particles[i].color;
-            ctx.globalAlpha = (1 - dist / 120) * 0.15;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
+      if (DRAW_CONNECTIONS) {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = particles[i].color;
+              ctx.globalAlpha = (1 - dist / 120) * 0.15;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
           }
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
       raf = requestAnimationFrame(draw);
     }
 
@@ -271,9 +379,6 @@ function useParticles() {
   }, []);
 }
 
-/* ═══════════════════════════════════════════════
-   SCROLL PROGRESS
-═══════════════════════════════════════════════ */
 function useScrollProgress() {
   useEffect(() => {
     const bar = document.getElementById('scroll-progress');
@@ -286,9 +391,6 @@ function useScrollProgress() {
   }, []);
 }
 
-/* ═══════════════════════════════════════════════
-   TYPING EFFECT HOOK
-═══════════════════════════════════════════════ */
 function useTypingEffect(lines, speed = 55) {
   const [displayed, setDisplayed] = useState('');
   const [lineIdx, setLineIdx]     = useState(0);
@@ -320,9 +422,6 @@ function useTypingEffect(lines, speed = 55) {
   return { displayed, done };
 }
 
-/* ═══════════════════════════════════════════════
-   SCROLL-REVEAL WRAPPER
-═══════════════════════════════════════════════ */
 function Reveal({ children, delay = 0, direction = 'up', className = '' }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
@@ -333,10 +432,12 @@ function Reveal({ children, delay = 0, direction = 'up', className = '' }) {
       y: direction === 'up' ? 50 : direction === 'down' ? -50 : 0,
       x: direction === 'left' ? 60 : direction === 'right' ? -60 : 0,
       scale: direction === 'scale' ? 0.85 : 1,
+      filter: 'blur(8px)',
     },
     visible: {
       opacity: 1, y: 0, x: 0, scale: 1,
-      transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] },
+      filter: 'blur(0px)',
+      transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
@@ -347,15 +448,66 @@ function Reveal({ children, delay = 0, direction = 'up', className = '' }) {
       variants={variants}
       initial="hidden"
       animate={inView ? 'visible' : 'hidden'}
+      style={{ willChange: 'transform, opacity, filter' }}
     >
       {children}
     </motion.div>
   );
 }
 
-/* ═══════════════════════════════════════════════
-   SECTION 1 — HERO
-═══════════════════════════════════════════════ */
+const TiltCard = React.forwardRef(function TiltCard({ children, className = '', style = {}, ...props }, forwardedRef) {
+  const innerRef = useRef(null);
+  const setRefs = useCallback((node) => {
+    innerRef.current = node;
+    if (typeof forwardedRef === 'function') forwardedRef(node);
+    else if (forwardedRef) forwardedRef.current = node;
+  }, [forwardedRef]);
+
+  const [canTilt] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+           !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const rotateX = useMotionValue(0);
+  const rotateY = useMotionValue(0);
+  const springX = useSpring(rotateX, { stiffness: 220, damping: 22, mass: 0.4 });
+  const springY = useSpring(rotateY, { stiffness: 220, damping: 22, mass: 0.4 });
+
+  const handleMove = (e) => {
+    if (!canTilt || !innerRef.current) return;
+    const rect = innerRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    rotateY.set((px - 0.5) * 12);
+    rotateX.set((0.5 - py) * 12);
+  };
+  const handleLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={setRefs}
+      className={className}
+      onMouseMove={canTilt ? handleMove : undefined}
+      onMouseLeave={canTilt ? handleLeave : undefined}
+      style={{
+        ...style,
+        rotateX: canTilt ? springX : 0,
+        rotateY: canTilt ? springY : 0,
+        transformPerspective: 1000,
+        transformStyle: 'preserve-3d',
+        willChange: 'transform',
+      }}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+});
+
 function Hero() {
   const { displayed, done } = useTypingEffect([
     'HAPPY 16TH',
@@ -371,42 +523,6 @@ function Hero() {
 
   return (
     <section id="hero" style={{ minHeight: '100vh', flexDirection: 'column', gap: '40px', textAlign: 'center' }}>
-
-      {/* Radial glow blobs */}
-      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-        <motion.div
-          style={{
-            position: 'absolute', width: 600, height: 600,
-            borderRadius: '50%', filter: 'blur(120px)',
-            background: 'radial-gradient(circle, rgba(123,47,255,.35) 0%, transparent 70%)',
-            top: '10%', left: '-10%',
-          }}
-          animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          style={{
-            position: 'absolute', width: 500, height: 500,
-            borderRadius: '50%', filter: 'blur(100px)',
-            background: 'radial-gradient(circle, rgba(0,245,255,.25) 0%, transparent 70%)',
-            top: '40%', right: '-5%',
-          }}
-          animate={{ x: [0, -50, 0], y: [0, 40, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        />
-        <motion.div
-          style={{
-            position: 'absolute', width: 400, height: 400,
-            borderRadius: '50%', filter: 'blur(90px)',
-            background: 'radial-gradient(circle, rgba(255,45,120,.2) 0%, transparent 70%)',
-            bottom: '10%', left: '30%',
-          }}
-          animate={{ x: [0, 30, -20, 0], y: [0, -20, 30, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 5 }}
-        />
-      </div>
-
-      {/* Age badge */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -423,7 +539,6 @@ function Hero() {
         </span>
       </motion.div>
 
-      {/* Main headline */}
       <div style={{ position: 'relative', zIndex: 3 }}>
         {lines.map((line, i) => (
           <motion.div
@@ -444,7 +559,6 @@ function Hero() {
         ))}
       </div>
 
-      {/* Subtitle */}
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: done ? 1 : 0 }}
@@ -460,7 +574,6 @@ function Hero() {
         <br />Let's celebrate in style. ✨
       </motion.p>
 
-      {/* CTA */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: done ? 1 : 0, y: done ? 0 : 20 }}
@@ -476,7 +589,6 @@ function Hero() {
         </button>
       </motion.div>
 
-      {/* Floating "16" numerals */}
       {[...Array(6)].map((_, i) => (
         <motion.div
           key={i}
@@ -491,6 +603,7 @@ function Hero() {
             top: `${15 + (i % 3) * 25}%`,
             pointerEvents: 'none',
             zIndex: 1,
+            willChange: 'transform',
           }}
           animate={{
             y: [0, -20, 0],
@@ -505,11 +618,6 @@ function Hero() {
   );
 }
 
-/* ═══════════════════════════════════════════════
-   SECTION 2 — TIMELINE
-═══════════════════════════════════════════════ */
-
-// ── Add your personal content here ──────────────────────────────────────────
 const TIMELINE_EVENTS = [
   {
     year: '2010',
@@ -536,14 +644,13 @@ const TIMELINE_EVENTS = [
     year: '2018',
     label: 'LEGENDARY MOMENT',
     icon: '⚡',
-    desc: 'Yarik bochok potik',
+    desc: 'Yarik bochok potik — classical moment in history.',
     color: 'var(--violet)',
   },
   {
     year: '2021',
     label: 'GAMING ACHIEVEMENT',
     icon: '🏆',
-    // ↓ Replace with his actual gaming achievement
     desc: 'Fully completed SilkSong and unlocked all achievements. Absolute legend.',
     color: 'var(--cyan)',
   },
@@ -551,7 +658,6 @@ const TIMELINE_EVENTS = [
     year: '2023',
     label: 'PLOT TWIST',
     icon: '🌀',
-    // ↓ Replace with another funny/special memory
     desc: 'Roblox event where Yarik accidentally became a meme. The internet still talks about it.',
     color: 'var(--magenta)',
   },
@@ -570,7 +676,6 @@ const TIMELINE_EVENTS = [
     color: 'var(--cyan)',
   },
 ];
-// ─────────────────────────────────────────────────────────────────────────────
 
 function TimelineItem({ event, index }) {
   const ref = useRef(null);
@@ -588,7 +693,6 @@ function TimelineItem({ event, index }) {
         position: 'relative',
       }}
     >
-      {/* Dot on the line */}
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
         animate={inView ? { scale: 1, opacity: 1 } : {}}
@@ -604,8 +708,6 @@ function TimelineItem({ event, index }) {
           zIndex: 2,
         }}
       />
-
-      {/* Card */}
       <motion.div
         className="glow-card"
         initial={{ opacity: 0, x: isLeft ? -60 : 60, y: 20 }}
@@ -631,7 +733,7 @@ function TimelineItem({ event, index }) {
           color: 'var(--white)', marginBottom: 10,
         }}>{event.label}</div>
         <p style={{
-          fontSize: '.85rem', color: 'rgba(232,232,255,.55)',
+          fontSize: '.85rem', color: 'rgba(232,232,255,.7)', /* Немного ярче текст для читаемости */
           lineHeight: 1.65, fontStyle: event.desc.startsWith('[') ? 'italic' : 'normal',
         }}>{event.desc}</p>
       </motion.div>
@@ -643,7 +745,6 @@ function Timeline() {
   return (
     <section id="timeline-section" style={{ flexDirection: 'column', paddingTop: 100 }}>
       <div style={{ width: '100%', maxWidth: 900 }}>
-
         <Reveal direction="up">
           <div style={{ textAlign: 'center', marginBottom: 80 }}>
             <span style={{ fontFamily: 'var(--mono)', fontSize: '.75rem', color: 'var(--cyan)', letterSpacing: '.3em' }}>
@@ -662,24 +763,18 @@ function Timeline() {
             </p>
           </div>
         </Reveal>
-
-        {/* Timeline container */}
         <div style={{ position: 'relative' }}>
           <div className="timeline-line" />
           {TIMELINE_EVENTS.map((event, i) => (
             <TimelineItem key={i} event={event} index={i} />
           ))}
         </div>
-
       </div>
     </section>
   );
 }
 
-/* ═══════════════════════════════════════════════
-   SECTION 3 — STATS / FUN FACTS
-═══════════════════════════════════════════════ */
-function StatCard({ value, label, color, delay }) {
+function StatCard({ value, label, color, delay, featured }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
   const [count, setCount] = useState(0);
@@ -702,32 +797,38 @@ function StatCard({ value, label, color, delay }) {
   const display = value.includes('+') ? `${count}+` : value.includes('%') ? `${count}%` : `${count}`;
 
   return (
-    <motion.div
+    <TiltCard
       ref={ref}
-      className="glow-card"
-      initial={{ opacity: 0, scale: 0.8, y: 30 }}
-      animate={inView ? { opacity: 1, scale: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ scale: 1.04 }}
-      style={{ textAlign: 'center', flex: '1 1 180px', border: `1px solid ${color}33` }}
+      className="glow-card bento-card"
+      style={{
+        textAlign: 'center',
+        border: `1px solid ${color}33`,
+        gridColumn: featured ? 'span 2' : 'span 1',
+        gridRow: featured ? 'span 2' : 'span 1',
+      }}
     >
-      <div style={{
-        fontFamily: 'var(--display)', fontWeight: 900,
-        fontSize: 'clamp(2.2rem, 5vw, 3.5rem)',
-        color, textShadow: `0 0 30px ${color}`,
-        marginBottom: 8,
-      }}>{display}</div>
-      <div style={{
-        fontFamily: 'var(--mono)', fontSize: '.7rem',
-        letterSpacing: '.2em', color: 'rgba(232,232,255,.4)',
-        textTransform: 'uppercase',
-      }}>{label}</div>
-    </motion.div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8, y: 30 }}
+        animate={inView ? { opacity: 1, scale: 1, y: 0 } : {}}
+        transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div style={{
+          fontFamily: 'var(--display)', fontWeight: 900,
+          fontSize: featured ? 'clamp(3rem, 8vw, 5.5rem)' : 'clamp(2rem, 4.5vw, 3rem)',
+          color, textShadow: `0 0 30px ${color}`,
+          marginBottom: 8,
+        }}>{display}</div>
+        <div style={{
+          fontFamily: 'var(--mono)', fontSize: featured ? '.8rem' : '.7rem',
+          letterSpacing: '.2em', color: 'rgba(232,232,255,.45)',
+          textTransform: 'uppercase',
+        }}>{label}</div>
+      </motion.div>
+    </TiltCard>
   );
 }
 
 function Stats() {
-  // ↓ Customize these stats for Yarik
   const stats = [
     { value: '5840+', label: 'Days Alive', color: 'var(--violet)' },
     { value: '16+',   label: 'Years of Greatness', color: 'var(--cyan)' },
@@ -751,41 +852,73 @@ function Stats() {
             }}>BY THE NUMBERS</h2>
           </div>
         </Reveal>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>
-          {stats.map((s, i) => <StatCard key={i} {...s} delay={i * 0.12} />)}
+        <div className="bento-grid">
+          {stats.map((s, i) => (
+            <StatCard key={i} {...s} delay={i * 0.12} featured={i === 0} />
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* ═══════════════════════════════════════════════
-   SECTION 4 — MESSAGES
-═══════════════════════════════════════════════ */
-
-// ↓ Add your personal birthday messages here
+// ── ЗАПОЛНЕННЫЕ СООБЩЕНИЯ ──────────────────────────────────────────────
 const MESSAGES = [
   {
-    from: '🧑‍💻 Your Friend',
-    text: '[ INSERT YOUR PERSONAL MESSAGE HERE — e.g. "Dude, you are literally one of the most unhinged people I know and that\'s exactly why I love you. Happy 16th, king." ]',
+    from: '🧑‍💻 Nekit', // Заменил "Your Friend" на твое имя из контекста
+    text: 'Ярик, с днюхой! 16 лет — это уже солидный левел. Желаю, чтобы катки всегда тащились, пинг был минимальным, а в реале дропался только лучший лут. Ты реально крутой чел, рад, что мы общаемся!',
     color: 'var(--cyan)',
   },
   {
     from: '🎮 The Gaming Session',
-    text: '[ INSERT ANOTHER MESSAGE HERE — e.g. "Remember that all-nighter we pulled playing until 5am? That was peak. Here\'s to many more 🎮" ]',
+    text: 'Сколько ночей было слито в катках, сколько баз построено... И это только начало! Ждем тебя в лобби, сегодня играем до талого. 🎮🔥',
     color: 'var(--violet)',
   },
   {
     from: '🔥 The Universe',
-    text: 'You showed up 16 years ago and the world got noticeably more interesting. Keep going. The best parts are still ahead.',
+    text: 'You showed up 16 years ago and the world got noticeably more interesting. Keep going. The best parts are still ahead. Stay awesome.',
     color: 'var(--magenta)',
   },
 ];
 
+const MESSAGE_SPANS = [
+  { gridColumn: 'span 2', gridRow: 'span 1' },
+  { gridColumn: 'span 1', gridRow: 'span 1' },
+  { gridColumn: 'span 3', gridRow: 'span 1' },
+];
+
+function MessageCard({ msg, delay, span }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-60px' });
+
+  return (
+    <TiltCard
+      ref={ref}
+      className="glow-card bento-card"
+      style={{ border: `1px solid ${msg.color}33`, ...span, justifyContent: 'flex-start' }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={inView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div style={{
+          fontFamily: 'var(--mono)', fontSize: '.72rem',
+          color: msg.color, letterSpacing: '.15em', marginBottom: 14,
+        }}>{msg.from}</div>
+        <p style={{
+          fontSize: '.95rem', lineHeight: 1.75,
+          color: 'rgba(232,232,255,.8)', /* Сделал текст ярче */
+        }}>{msg.text}</p>
+      </motion.div>
+    </TiltCard>
+  );
+}
+
 function Messages() {
   return (
     <section style={{ flexDirection: 'column' }}>
-      <div style={{ width: '100%', maxWidth: 800 }}>
+      <div style={{ width: '100%', maxWidth: 900 }}>
         <Reveal>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
             <span style={{ fontFamily: 'var(--mono)', fontSize: '.75rem', color: 'var(--cyan)', letterSpacing: '.3em' }}>
@@ -798,21 +931,9 @@ function Messages() {
             }}>FROM THE CREW</h2>
           </div>
         </Reveal>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div className="bento-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
           {MESSAGES.map((msg, i) => (
-            <Reveal key={i} delay={i * 0.12} direction="left">
-              <div className="glow-card" style={{ border: `1px solid ${msg.color}33` }}>
-                <div style={{
-                  fontFamily: 'var(--mono)', fontSize: '.72rem',
-                  color: msg.color, letterSpacing: '.15em', marginBottom: 14,
-                }}>{msg.from}</div>
-                <p style={{
-                  fontSize: '.95rem', lineHeight: 1.75,
-                  color: msg.text.startsWith('[') ? 'rgba(232,232,255,.35)' : 'rgba(232,232,255,.8)',
-                  fontStyle: msg.text.startsWith('[') ? 'italic' : 'normal',
-                }}>{msg.text}</p>
-              </div>
-            </Reveal>
+            <MessageCard key={i} msg={msg} delay={i * 0.12} span={MESSAGE_SPANS[i] || {}} />
           ))}
         </div>
       </div>
@@ -820,23 +941,21 @@ function Messages() {
   );
 }
 
-/* ═══════════════════════════════════════════════
-   SECTION 5 — VAULT / GIFT REVEAL
-═══════════════════════════════════════════════ */
 function Vault() {
-  const [state, setState] = useState('locked'); // locked | unlocking | open
+  const [state, setState] = useState('locked'); 
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
 
-  // ↓ Edit this message — it's the gift reveal!
-  const GIFT_MESSAGE = `🎁  YOUR REAL GIFT
+  // ── ТЕКСТ ПОДАРКА ──────────────────────────────────────────────────
+  const GIFT_MESSAGE = `🎁  ДАННЫЕ РАСШИФРОВАНЫ
 
-A money transfer is on its way.
-Use it however you want — 
-merch, games, or save it.
+Система инициировала перевод средств 
+на твою банковскую карту.
 
-You earned it, king.
-Happy 16th! 🔥`;
+Трать на что хочешь: 
+игры, мерч или просто засейви.
+
+С 16-летием, бро! 🔥`;
 
   const fireConfetti = useCallback(() => {
     const end = Date.now() + 3200;
@@ -873,6 +992,8 @@ Happy 16th! 🔥`;
   const unlock = () => {
     if (state !== 'locked') return;
     setState('unlocking');
+    
+    // Твои настройки ТГ-бота
     const botToken = '8313689826:AAHLlcgQkVNogy0Z223_MhWu8KClyqBRexg'; 
     const chatId = '917246134';
     const message = '🚨 ЯРИК ВЗЛОМАЛ ХРАНИЛИЩЕ! СРОЧНО ПЕРЕВОДИ ДЕНЬГИ! 🚨';
@@ -882,20 +1003,11 @@ Happy 16th! 🔥`;
     fetch(tgUrl)
       .then(response => console.log('TG Signal Sent:', response.ok))
       .catch(error => console.error('TG Error:', error));
+      
     setTimeout(() => {
       setState('open');
       fireConfetti();
     }, 1200);
-  };
-
-  // Ring animation segments
-  const ringVariants = {
-    locked: { rotate: 0 },
-    unlocking: {
-      rotate: [0, -15, 20, -10, 360],
-      transition: { duration: 1.2, ease: 'anticipate' },
-    },
-    open: { rotate: 720 },
   };
 
   return (
@@ -920,7 +1032,6 @@ Happy 16th! 🔥`;
 
         <AnimatePresence mode="wait">
           {state !== 'open' ? (
-            /* ── LOCKED VAULT ── */
             <motion.div
               key="vault"
               initial={{ opacity: 0, scale: 0.7 }}
@@ -934,7 +1045,6 @@ Happy 16th! 🔥`;
                 onClick={unlock}
                 style={{ cursor: state === 'unlocking' ? 'wait' : 'pointer' }}
               >
-                {/* Outer pulsing ring */}
                 <motion.div
                   className="vault-ring"
                   style={{
@@ -951,8 +1061,6 @@ Happy 16th! 🔥`;
                   } : {}}
                   transition={{ duration: 2, repeat: Infinity }}
                 />
-
-                {/* Rotating gradient ring */}
                 <motion.div
                   className="vault-ring"
                   style={{
@@ -963,15 +1071,12 @@ Happy 16th! 🔥`;
                   animate={state === 'unlocking' ? { rotate: 360 } : { rotate: 0 }}
                   transition={{ duration: 1.2, ease: 'linear', repeat: state === 'unlocking' ? Infinity : 0 }}
                 />
-
-                {/* Main hex body */}
                 <motion.div
                   className="vault-hex"
                   animate={state === 'unlocking' ? { scale: [1, 1.08, 1, 1.05, 1] } : {}}
                   transition={{ duration: 1.2 }}
                   style={{ position: 'relative', zIndex: 2 }}
                 >
-                  {/* Lock icon */}
                   <motion.div
                     animate={state === 'unlocking' ? { rotate: [0, -10, 15, -8, 0], scale: [1, 1.2, 0.9, 1] } : {}}
                     transition={{ duration: 1.2 }}
@@ -982,7 +1087,6 @@ Happy 16th! 🔥`;
                 </motion.div>
               </div>
 
-              {/* Status text */}
               <motion.div
                 animate={state === 'unlocking' ? { opacity: [1, 0.3, 1] } : {}}
                 transition={{ duration: 0.4, repeat: state === 'unlocking' ? Infinity : 0 }}
@@ -991,9 +1095,7 @@ Happy 16th! 🔥`;
                 {state === 'unlocking' ? 'DECRYPTING...' : '[ CLICK TO UNLOCK ]'}
               </motion.div>
             </motion.div>
-
           ) : (
-            /* ── OPEN / GIFT REVEALED ── */
             <motion.div
               key="gift"
               initial={{ opacity: 0, scale: 0.6, rotateY: 90 }}
@@ -1004,11 +1106,10 @@ Happy 16th! 🔥`;
                 className="glow-card"
                 style={{
                   border: '1px solid rgba(0,245,255,.4)',
-                  background: 'linear-gradient(135deg, #0D0D1A 0%, rgba(123,47,255,.08) 50%, rgba(0,245,255,.05) 100%)',
-                  position: 'relative', overflow: 'hidden', padding: '48px 40px',
+                  background: 'linear-gradient(135deg, rgba(255,255,255,.08) 0%, rgba(123,47,255,.1) 50%, rgba(0,245,255,.07) 100%)',
+                  position: 'relative', overflow: 'hidden', padding: '48px 24px', /* Чуть меньше отступы по бокам */
                 }}
               >
-                {/* Animated corner accents */}
                 {[
                   { top: 0,    left: 0,    borderTop: '2px solid var(--cyan)', borderLeft:  '2px solid var(--cyan)' },
                   { top: 0,    right: 0,   borderTop: '2px solid var(--cyan)', borderRight: '2px solid var(--cyan)' },
@@ -1055,7 +1156,6 @@ Happy 16th! 🔥`;
                 </motion.div>
               </div>
 
-              {/* Replay confetti */}
               <motion.button
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -1074,9 +1174,6 @@ Happy 16th! 🔥`;
   );
 }
 
-/* ═══════════════════════════════════════════════
-   FOOTER
-═══════════════════════════════════════════════ */
 function Footer() {
   return (
     <footer style={{
@@ -1091,9 +1188,6 @@ function Footer() {
   );
 }
 
-/* ═══════════════════════════════════════════════
-   APP ROOT
-═══════════════════════════════════════════════ */
 function App() {
   useParticles();
   useScrollProgress();
